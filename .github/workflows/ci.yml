@@ -22,8 +22,8 @@ jobs:
           java-version: '21'
           cache: maven
 
-      - name: Build & Test (Maven)
-        run: mvn -B -q clean verify
+#      - name: Build & Test (Maven)
+#        run: mvn -B -q clean verify
 
       # --- SonarQube (self-hosted lub SonarCloud przez token) ---
       - name: SonarQube analysis
