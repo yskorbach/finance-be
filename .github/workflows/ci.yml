@@ -19,4 +19,7 @@ jobs:
         uses: SonarSource/sonarqube-scan-action@v4
         env: 
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_HOST_URL:     ${{ secrets.SONAR_HOST_URL }}
+          SONAR_ORG:          ${{ secrets.SONAR_ORG }}
+          SONAR_PROJECT_KEY:  ${{ secrets.SONAR_PROJECT_KEY }}
 
