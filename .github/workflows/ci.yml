@@ -1,0 +1,44 @@
+name: CI - backend
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build_test_sonar:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Build & Test (Maven)
+        run: mvn -B -q clean verify
+
+      # --- SonarQube (self-hosted lub SonarCloud przez token) ---
+      - name: SonarQube analysis
+        env:
+          SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
+          SONAR_TOKEN:    ${{ secrets.SONAR_TOKEN }}
+        run: |
+          SONAR_ARGS=""
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            SONAR_ARGS="-Dsonar.pullrequest.key=${{ github.event.number }} \
+                        -Dsonar.pullrequest.branch=${{ github.head_ref }} \
+                        -Dsonar.pullrequest.base=${{ github.base_ref }}"
+          fi
+
+          mvn -B -q sonar:sonar \
+            -Dsonar.host.url="$SONAR_HOST_URL" \
+            -Dsonar.login="$SONAR_TOKEN" \
+            $SONAR_ARGS
