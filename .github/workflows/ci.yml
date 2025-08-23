@@ -14,12 +14,20 @@ jobs:
     steps:
       - uses: actions/checkout@v3
         with:
-          fetch-depth: 0  
+          fetch-depth: 0
       - name: SonarQubeScan
         uses: SonarSource/sonarqube-scan-action@v4
-        env: 
+        env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
           SONAR_HOST_URL:     ${{ secrets.SONAR_HOST_URL }}
           SONAR_ORG:          ${{ secrets.SONAR_ORG }}
           SONAR_PROJECT_KEY:  ${{ secrets.SONAR_PROJECT_KEY }}
+        with:
+          args: >
+            -Dsonar.projectKey=${{ secrets.SONAR_PROJECT_KEY }}
+            -Dsonar.organization=${{ secrets.SONAR_ORG }}
+            -Dsonar.projectName=finance-be
+            -Dsonar.sources=src
+            -Dsonar.tests=src/test
+            -Dsonar.java.binaries=target
 
