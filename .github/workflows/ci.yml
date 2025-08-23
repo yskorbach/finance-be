@@ -25,11 +25,13 @@ jobs:
 #      - name: Build & Test (Maven)
 #        run: mvn -B -q clean verify
 
-      # --- SonarQube (self-hosted lub SonarCloud przez token) ---
-      - name: SonarQube analysis
+      # --- SonarQube---
+      - name: SonarCloud analysis (Maven)
         env:
-          SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
-          SONAR_TOKEN:    ${{ secrets.SONAR_TOKEN }}
+          SONAR_HOST_URL:     ${{ secrets.SONAR_HOST_URL }}
+          SONAR_TOKEN:        ${{ secrets.SONAR_TOKEN }}
+          SONAR_ORG:          ${{ secrets.SONAR_ORG }}
+          SONAR_PROJECT_KEY:  ${{ secrets.SONAR_PROJECT_KEY }}
         run: |
           SONAR_ARGS=""
           if [ "${{ github.event_name }}" = "pull_request" ]; then
@@ -37,8 +39,11 @@ jobs:
                         -Dsonar.pullrequest.branch=${{ github.head_ref }} \
                         -Dsonar.pullrequest.base=${{ github.base_ref }}"
           fi
-
-          mvn -B -q sonar:sonar \
+          
+          mvn -B -q verify sonar:sonar \
             -Dsonar.host.url="$SONAR_HOST_URL" \
             -Dsonar.login="$SONAR_TOKEN" \
+            -Dsonar.organization="$SONAR_ORG" \
+            -Dsonar.projectKey="$SONAR_PROJECT_KEY" \
             $SONAR_ARGS
+
