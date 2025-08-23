@@ -1,0 +1,32 @@
+spring:
+  application:
+    name: finance-be
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/finance
+    username: finance
+    password: finance
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate.format_sql: true
+      hibernate.jdbc.time_zone: UTC
+
+  liquibase:
+    change-log: classpath:db/changelog/changelog-master.yml
+
+server:
+  port: 8080
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+logging:
+  level:
+    liquibase: DEBUG

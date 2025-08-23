@@ -1,0 +1,19 @@
+databaseChangeLog:
+  - includeAll:
+      path: changesets
+      relativeToChangelogFile: true
+
+
+
+#databaseChangeLog:
+#  - include:
+#      file: changesets/001_init.sql
+#      relativeToChangelogFile: true
+#      labels: init
+#      context: dev,prod
+#
+#  - include:
+#      file: changesets/002_add_column.yml
+#      relativeToChangelogFile: true
+#      labels: transaction-update
+#      context: dev,prod

@@ -1,0 +1,43 @@
+# =========================
+# Maven
+# =========================
+/target/
+!.mvn/wrapper/maven-wrapper.jar
+.mvn/wrapper/maven-wrapper.properties
+dependency-reduced-pom.xml
+
+# =========================
+# IntelliJ IDEA
+# =========================
+.idea/
+*.iws
+*.iml
+*.ipr
+
+# =========================
+# Logs & Temp files
+# =========================
+*.log
+*.tmp
+*.swp
+*.swo
+
+# =========================
+# OS-specific
+# =========================
+.DS_Store
+Thumbs.db
+ehthumbs.db
+
+# =========================
+# Docker & local config
+# =========================
+**/.env
+docker-compose.override.yml
+docker-compose.local.yml
+
+# =========================
+# Test reports
+# =========================
+surefire-reports/
+failsafe-reports/
