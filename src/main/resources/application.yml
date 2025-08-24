@@ -18,6 +18,9 @@ spring:
   liquibase:
     change-log: classpath:db/changelog/changelog-master.yml
 
+  jackson:
+    serialization:
+      WRITE_DATES_AS_TIMESTAMPS: false
 server:
   port: 8080
 
@@ -30,3 +33,9 @@ management:
 logging:
   level:
     liquibase: DEBUG
+
+app:
+  jwt:
+    secret: "5211C85FE3F59F2E89D3CFFBDA337"
+    expiration-ms: 86400000
+
