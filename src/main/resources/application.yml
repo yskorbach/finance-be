@@ -1,4 +1,6 @@
 spring:
+  mvc:
+    log-request-details: true
   application:
     name: finance-be
 
@@ -32,10 +34,13 @@ management:
 
 logging:
   level:
+    org.springframework.web: DEBUG
+    org.springframework.web.servlet.DispatcherServlet: DEBUG
+    org.springframework.web.filter.CommonsRequestLoggingFilter: DEBUG
     liquibase: DEBUG
 
 app:
   jwt:
-    secret: "5211C85FE3F59F2E89D3CFFBDA337"
+    secret: "kAYdaCSnlySNzyLm8zhpVVXlQK6VX2QZ"
     expiration-ms: 86400000
 

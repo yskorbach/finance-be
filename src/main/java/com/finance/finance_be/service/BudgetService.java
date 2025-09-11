@@ -1,29 +1,26 @@
 package com.finance.finance_be.service;
 
-import com.finance.finance_be.controller.BudgetItemRepository;
-import com.finance.finance_be.controller.BudgetPlanRepository;
+import com.finance.finance_be.repository.BudgetPlanRepository;
 import com.finance.finance_be.controller.dto.BudgetItemRequest;
 import com.finance.finance_be.controller.dto.BudgetPlanUpsertRequest;
 import com.finance.finance_be.model.BudgetItem;
 import com.finance.finance_be.model.BudgetPlan;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-import java.util.*;
-import java.math.BigDecimal;
 
+import java.math.RoundingMode;
+import java.util.*;
 @Service
 public class BudgetService {
 
-    private final BudgetPlanRepository planRepo;
-    private final BudgetItemRepository itemRepo;
+    private static final RoundingMode ROUND = RoundingMode.HALF_UP;
 
-    public BudgetService(BudgetPlanRepository planRepo, BudgetItemRepository itemRepo) {
+    private final BudgetPlanRepository planRepo;
+
+    public BudgetService(BudgetPlanRepository planRepo) {
         this.planRepo = planRepo;
-        this.itemRepo = itemRepo;
     }
 
-    @Transactional
     public BudgetPlan upsertPlan(Long userId, BudgetPlanUpsertRequest req) {
         BudgetPlan plan = planRepo.findByUserIdAndYearMonth(userId, req.yearMonth())
                 .orElseGet(() -> {
@@ -33,44 +30,42 @@ public class BudgetService {
                     return p;
                 });
 
-        if (plan.isLocked()) {
-            throw new IllegalStateException("Plan dla " + req.yearMonth() + " jest zablokowany.");
-        }
+        assertNotLocked(plan, "Plan for %s is locked.".formatted(req.yearMonth()));
 
         plan.getItems().clear();
         for (BudgetItemRequest it : req.items()) {
             BudgetItem item = new BudgetItem();
             item.setPlan(plan);
             item.setCategory(it.category());
-            item.setAmountPlanned(it.amountPlanned().setScale(2));
+            item.setAmountPlanned(it.amountPlanned().setScale(2, ROUND));
             item.setNote(it.note());
             plan.getItems().add(item);
         }
         return planRepo.save(plan);
     }
 
-    @Transactional(readOnly = true)
     public BudgetPlan getPlan(Long userId, String yearMonth) {
         return planRepo.findByUserIdAndYearMonth(userId, yearMonth)
-                .orElseThrow(() -> new EntityNotFoundException("Brak planu dla " + yearMonth));
+                .orElseThrow(() -> new EntityNotFoundException("Budget plan not found for " + yearMonth));
     }
 
-    @Transactional
+
     public BudgetPlan lockPlan(Long userId, String yearMonth) {
         BudgetPlan plan = getPlan(userId, yearMonth);
         plan.setLocked(true);
         return planRepo.save(plan);
     }
 
-    @Transactional
     public BudgetPlan copyFromPreviousMonth(Long userId, String yearMonth, String fromYearMonth) {
-        Optional<BudgetPlan> existing = planRepo.findByUserIdAndYearMonth(userId, yearMonth);
+        var existing = planRepo.findByUserIdAndYearMonth(userId, yearMonth);
         if (existing.isPresent()) return existing.get();
 
         BudgetPlan source = getPlan(userId, fromYearMonth);
         BudgetPlan target = new BudgetPlan();
         target.setUserId(userId);
         target.setYearMonth(yearMonth);
+
+        assertNotLocked(target, "Target plan %s is locked.".formatted(yearMonth));
 
         source.getItems().forEach(si -> {
             BudgetItem ti = new BudgetItem();
@@ -84,26 +79,22 @@ public class BudgetService {
         return planRepo.save(target);
     }
 
-    @Transactional(readOnly = true)
     public List<BudgetPlan> listPlans(Long userId) {
         return planRepo.findAllByUserIdOrderByYearMonthDesc(userId);
     }
 
-    @Transactional
     public void deletePlan(Long userId, String yearMonth) {
         BudgetPlan plan = getPlan(userId, yearMonth);
-        if (plan.isLocked()) throw new IllegalStateException("Nie można usunąć zablokowanego planu.");
+        assertNotLocked(plan, "Cannot delete a locked plan.");
         planRepo.delete(plan);
     }
 
-    @Transactional
     public BudgetPlan upsertSingleItem(Long userId, String yearMonth, BudgetItemRequest itemReq) {
         BudgetPlan plan = planRepo.findByUserIdAndYearMonth(userId, yearMonth)
-                .orElseThrow(() -> new EntityNotFoundException("Brak planu dla " + yearMonth));
+                .orElseThrow(() ->new EntityNotFoundException("Budget plan not found for " + yearMonth));
 
-        if (plan.isLocked()) throw new IllegalStateException("Plan zablokowany.");
+        assertNotLocked(plan, "Plan %s is locked.".formatted(yearMonth));
 
-        // znajdź istniejący dla kategorii lub dodaj
         BudgetItem existing = plan.getItems().stream()
                 .filter(i -> i.getCategory() == itemReq.category())
                 .findFirst().orElse(null);
@@ -114,17 +105,15 @@ public class BudgetService {
             existing.setCategory(itemReq.category());
             plan.getItems().add(existing);
         }
-        existing.setAmountPlanned(itemReq.amountPlanned().setScale(2));
+        existing.setAmountPlanned(itemReq.amountPlanned().setScale(2, ROUND));
         existing.setNote(itemReq.note());
 
         return planRepo.save(plan);
     }
 
-    @Transactional(readOnly = true)
-    public BigDecimal totalPlanned(Long userId, String yearMonth) {
-        BudgetPlan plan = getPlan(userId, yearMonth);
-        return plan.getItems().stream()
-                .map(BudgetItem::getAmountPlanned)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
+    private static void assertNotLocked(BudgetPlan plan, String message) {
+        if (plan.isLocked()) {
+            throw new IllegalStateException(message);
+        }
     }
 }

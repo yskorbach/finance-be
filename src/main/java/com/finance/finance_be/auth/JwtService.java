@@ -32,7 +32,7 @@ public class JwtService {
 
         return Jwts.builder()
                 .setSubject(String.valueOf(userId))
-                .setClaims(Map.of("email", email, "role", role))
+                .addClaims(Map.of("email", email, "role", role))
                 .setIssuedAt(now)
                 .setExpiration(exp)
                 .signWith(key, SignatureAlgorithm.HS256)

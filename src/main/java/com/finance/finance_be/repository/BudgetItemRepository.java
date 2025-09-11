@@ -1,4 +1,4 @@
-package com.finance.finance_be.controller;
+package com.finance.finance_be.repository;
 
 import com.finance.finance_be.model.BudgetItem;
 import org.springframework.data.jpa.repository.JpaRepository;
